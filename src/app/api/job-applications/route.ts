@@ -3,8 +3,7 @@ import path from 'node:path';
 import { NextResponse } from 'next/server';
 import { jobApplicationSchema } from '@/lib/validation/schemas';
 import { checkRateLimit, getClientIp } from '@/lib/security/rateLimit';
-import { generateReferenceNumber, isUsingFirebase, upsertDocument } from '@/lib/data/store';
-import { getAdminStorage } from '@/lib/firebase/admin';
+import { generateReferenceNumber, upsertDocument } from '@/lib/data/store';
 import type { JobApplication } from '@/types';
 
 const ALLOWED_EXTENSIONS = ['.pdf', '.doc', '.docx'];
@@ -74,25 +73,13 @@ export async function POST(request: Request) {
 
     let resumeUrl = '';
     const buffer = Buffer.from(await resumeFile.arrayBuffer());
-    const storage = getAdminStorage();
-
-    if (storage) {
-      const bucket = storage.bucket();
-      const fileRef = bucket.file(`private-resumes/${safeFileName}`);
-      await fileRef.save(buffer, {
-        contentType: resumeFile.type || 'application/octet-stream',
-        metadata: { referenceNumber, jobId: parsed.data.jobId },
-      });
-      resumeUrl = `gs://${bucket.name}/private-resumes/${safeFileName}`;
-    } else {
-      const privateDir = path.join(process.cwd(), '.data', 'private-resumes');
-      try {
-        await fs.mkdir(privateDir, { recursive: true });
-        await fs.writeFile(path.join(privateDir, safeFileName), buffer);
-        resumeUrl = `local-private://private-resumes/${safeFileName}`;
-      } catch {
-        resumeUrl = `pending-storage://${safeFileName}`;
-      }
+    const privateDir = path.join(process.cwd(), '.data', 'private-resumes');
+    try {
+      await fs.mkdir(privateDir, { recursive: true });
+      await fs.writeFile(path.join(privateDir, safeFileName), buffer);
+      resumeUrl = `local-private://private-resumes/${safeFileName}`;
+    } catch {
+      resumeUrl = `submitted://${safeFileName}`;
     }
 
     const record: JobApplication = {
@@ -120,7 +107,6 @@ export async function POST(request: Request) {
     return NextResponse.json({
       ok: true,
       referenceNumber,
-      storageMode: isUsingFirebase() ? 'firebase' : 'local-dev',
     });
   } catch {
     return NextResponse.json({ error: 'Unable to submit job application.' }, { status: 500 });

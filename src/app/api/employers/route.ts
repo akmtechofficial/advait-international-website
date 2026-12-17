@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { employerEnquirySchema } from '@/lib/validation/schemas';
 import { checkRateLimit, getClientIp } from '@/lib/security/rateLimit';
-import { generateReferenceNumber, isUsingFirebase, upsertDocument } from '@/lib/data/store';
+import { generateReferenceNumber, upsertDocument } from '@/lib/data/store';
 import type { EmployerEnquiry } from '@/types';
 
 export async function POST(request: Request) {
@@ -57,7 +57,6 @@ export async function POST(request: Request) {
     return NextResponse.json({
       ok: true,
       referenceNumber,
-      storageMode: isUsingFirebase() ? 'firebase' : 'local-dev',
     });
   } catch {
     return NextResponse.json({ error: 'Unable to submit employer requirement.' }, { status: 500 });

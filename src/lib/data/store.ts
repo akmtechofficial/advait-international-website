@@ -1,6 +1,5 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { getAdminFirestore, isFirebaseAdminConfigured } from '@/lib/firebase/admin';
 import {
   SEED_SITE_SETTINGS,
   SEED_SERVICES,
@@ -12,7 +11,6 @@ import {
   SEED_ANNOUNCEMENTS,
   SEED_PAGES,
   SEED_MEDIA,
-  SEED_ADMIN_USERS,
 } from './seed';
 import type {
   SiteSettings,
@@ -79,7 +77,7 @@ function createInitialDb(): LocalDatabase {
     announcements: SEED_ANNOUNCEMENTS,
     media: SEED_MEDIA,
     teamMembers: [],
-    adminUsers: SEED_ADMIN_USERS,
+    adminUsers: [],
     auditLogs: [],
   };
 }
@@ -104,7 +102,7 @@ async function readLocalDb(): Promise<LocalDatabase> {
       await fs.mkdir(DB_DIR, { recursive: true });
       await fs.writeFile(DB_FILE, JSON.stringify(initial, null, 2), 'utf-8');
     } catch {
-      // Read-only filesystem fallback uses memoryCache
+      // Read-only serverless filesystem fallback uses memoryCache
     }
     return initial;
   }
@@ -116,27 +114,13 @@ async function writeLocalDb(db: LocalDatabase): Promise<void> {
     await fs.mkdir(DB_DIR, { recursive: true });
     await fs.writeFile(DB_FILE, JSON.stringify(db, null, 2), 'utf-8');
   } catch {
-    // Ignore write failure on read-only serverless runtimes
+    // Ignore write failure on read-only serverless runtimes (e.g., Vercel)
   }
-}
-
-export function isUsingFirebase(): boolean {
-  return isFirebaseAdminConfigured;
 }
 
 export async function listCollection<K extends CollectionName>(
   collectionName: K
 ): Promise<LocalDatabase[K]> {
-  const firestore = getAdminFirestore();
-  if (firestore) {
-    const snap = await firestore.collection(collectionName).get();
-    if (!snap.empty) {
-      return snap.docs.map((doc) => ({ id: doc.id, ...doc.data() })) as LocalDatabase[K];
-    }
-    // If Firestore is empty on first boot, fall back to seed defaults for read-only public content
-    const initial = createInitialDb();
-    return initial[collectionName];
-  }
   const db = await readLocalDb();
   return db[collectionName];
 }
@@ -154,12 +138,6 @@ export async function upsertDocument<K extends CollectionName>(
   id: string,
   data: LocalDatabase[K][number]
 ): Promise<LocalDatabase[K][number]> {
-  const firestore = getAdminFirestore();
-  if (firestore) {
-    await firestore.collection(collectionName).doc(id).set(data as unknown as Record<string, unknown>, { merge: true });
-    return data;
-  }
-
   const db = await readLocalDb();
   const list = db[collectionName] as Array<{ id: string }>;
   const idx = list.findIndex((item) => item.id === id);
@@ -176,12 +154,6 @@ export async function deleteDocument<K extends CollectionName>(
   collectionName: K,
   id: string
 ): Promise<boolean> {
-  const firestore = getAdminFirestore();
-  if (firestore) {
-    await firestore.collection(collectionName).doc(id).delete();
-    return true;
-  }
-
   const db = await readLocalDb();
   const list = db[collectionName] as Array<{ id: string }>;
   const next = list.filter((item) => item.id !== id);
@@ -194,16 +166,6 @@ export async function deleteDocument<K extends CollectionName>(
 export async function getSiteSettings(): Promise<SiteSettings> {
   const list = await listCollection('siteSettings');
   return list[0] || SEED_SITE_SETTINGS;
-}
-
-export async function appendAuditLog(entry: Omit<AuditLog, 'id' | 'createdAt'>): Promise<void> {
-  const id = `audit-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-  const log: AuditLog = {
-    id,
-    ...entry,
-    createdAt: new Date().toISOString(),
-  };
-  await upsertDocument('auditLogs', id, log);
 }
 
 export function generateReferenceNumber(prefix: 'JOB' | 'PART' | 'ENQ' | 'CRS' | 'EMP'): string {

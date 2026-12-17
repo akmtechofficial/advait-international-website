@@ -11,7 +11,6 @@ type FormValues = z.infer<typeof generalEnquirySchema>;
 
 export function GeneralEnquiryForm({ defaultSubject = '' }: { defaultSubject?: string }) {
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
-  const [storageMode, setStorageMode] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
 
   const {
@@ -41,7 +40,6 @@ export function GeneralEnquiryForm({ defaultSubject = '' }: { defaultSubject?: s
         return;
       }
       setSubmittedRef(json.referenceNumber);
-      setStorageMode(json.storageMode);
       reset();
     } catch {
       setServerError('Network error while submitting your enquiry.');
@@ -62,11 +60,6 @@ export function GeneralEnquiryForm({ defaultSubject = '' }: { defaultSubject?: s
               has been logged under reference number{' '}
               <span className="font-semibold text-[#10243A]">{submittedRef}</span>.
             </p>
-            {storageMode === 'local-dev' && (
-              <p className="text-xs text-[#64748B] mt-2">
-                Recorded in local development data store (Firebase production credentials not configured).
-              </p>
-            )}
           </div>
         </div>
         <button

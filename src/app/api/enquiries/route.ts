@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { generalEnquirySchema } from '@/lib/validation/schemas';
 import { checkRateLimit, getClientIp } from '@/lib/security/rateLimit';
-import { generateReferenceNumber, isUsingFirebase, upsertDocument } from '@/lib/data/store';
+import { generateReferenceNumber, upsertDocument } from '@/lib/data/store';
 import type { GeneralEnquiry } from '@/types';
 
 export async function POST(request: Request) {
@@ -52,7 +52,6 @@ export async function POST(request: Request) {
     return NextResponse.json({
       ok: true,
       referenceNumber,
-      storageMode: isUsingFirebase() ? 'firebase' : 'local-dev',
     });
   } catch {
     return NextResponse.json({ error: 'Unable to submit enquiry.' }, { status: 500 });
