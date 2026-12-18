@@ -101,7 +101,7 @@ export async function POST(request: Request) {
       consent: parsed.data.consent,
       feeAcknowledged: parsed.data.feeAcknowledged,
       paymentAmount: 885,
-      upiId: 'akashakm@fam',
+      upiId: 'advaitinternati850471.rzp@rxairtel',
       paymentStatus: 'pending_payment',
       status: 'new',
       createdAt: now,

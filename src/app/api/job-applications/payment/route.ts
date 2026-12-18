@@ -32,7 +32,7 @@ export async function POST(request: Request) {
         ...existing,
         utrNumber: parsed.data.utrNumber,
         paymentAmount: 885,
-        upiId: 'akashakm@fam',
+        upiId: 'advaitinternati850471.rzp@rxairtel',
         paymentStatus: 'utr_submitted',
         updatedAt: now,
       });
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
         { label: '10-Digit Reference No.', value: parsed.data.referenceNumber },
         { label: 'UTR / Transaction No.', value: parsed.data.utrNumber },
         { label: 'Amount Paid', value: '₹885.00 (INR)' },
-        { label: 'UPI ID', value: 'akashakm@fam' },
+        { label: 'UPI ID', value: 'advaitinternati850471.rzp@rxairtel' },
         { label: 'Position', value: existing?.jobTitle || parsed.data.jobTitle || 'See Application Reference' },
         { label: 'Candidate Name', value: existing?.fullName || parsed.data.fullName || 'See Application Reference' },
         { label: 'Candidate Email', value: existing?.email || parsed.data.email || '—' },

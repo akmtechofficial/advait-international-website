@@ -5,7 +5,7 @@ import Link from 'next/link';
 import QRCode from 'qrcode';
 import { CheckCircle2, AlertCircle, Upload, Copy, Check, QrCode, ExternalLink } from 'lucide-react';
 
-const UPI_ID = 'akashakm@fam';
+const UPI_ID = 'advaitinternati850471.rzp@rxairtel';
 const FEE_AMOUNT = 885;
 
 export function JobApplicationForm({ jobId, jobTitle }: { jobId: string; jobTitle: string }) {
@@ -36,9 +36,11 @@ export function JobApplicationForm({ jobId, jobTitle }: { jobId: string; jobTitl
   const [completedUtr, setCompletedUtr] = useState<string | null>(null);
 
   const upiUri = referenceNumber
-    ? `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(
+    ? `upi://pay?cu=INR&mc=8241&mode=19&pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(
         'ADVAIT International Research & Institute'
-      )}&am=${FEE_AMOUNT}&cu=INR&tn=${encodeURIComponent(`Job Fee ${referenceNumber}`)}`
+      )}&am=${FEE_AMOUNT}&tn=${encodeURIComponent(
+        `Payment To Advait International Research of Instit (${referenceNumber})`
+      )}&tr=TzKOmF3jGZIIM2qrv2`
     : '';
 
   useEffect(() => {
