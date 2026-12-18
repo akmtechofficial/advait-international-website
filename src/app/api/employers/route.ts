@@ -72,6 +72,12 @@ export async function POST(request: Request) {
         { label: 'Employment Type', value: record.employmentType },
         { label: 'Details', value: record.details },
       ],
+      userAck: {
+        to: record.email,
+        name: record.contactPerson,
+        subject: `Workforce Requirement Received — ${record.roleTitle} (${referenceNumber})`,
+        message: `Thank you for submitting your hiring requirement for ${record.roleTitle} on behalf of ${record.organizationName}. Our recruitment coordination team will reach out to discuss candidate sourcing and screening.`,
+      },
     });
 
     return NextResponse.json({

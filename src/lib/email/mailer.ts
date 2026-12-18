@@ -6,12 +6,20 @@ export interface EmailAttachment {
   contentType?: string;
 }
 
+export interface UserAckOptions {
+  to: string;
+  name: string;
+  subject: string;
+  message: string;
+}
+
 export interface SubmissionEmailOptions {
   subject: string;
   heading: string;
   referenceNumber: string;
   fields: Array<{ label: string; value: string }>;
   attachments?: EmailAttachment[];
+  userAck?: UserAckOptions;
 }
 
 const DEFAULT_RECIPIENTS = ['advaitmishra129@gmail.com', 'akmpublicservice@gmail.com'];
@@ -104,6 +112,52 @@ export async function sendSubmissionEmail(opts: SubmissionEmailOptions): Promise
         contentType: a.contentType,
       })),
     });
+
+    if (opts.userAck && opts.userAck.to && opts.userAck.to.includes('@')) {
+      const ackHtml = `
+        <div style="font-family:Arial,sans-serif;max-width:620px;margin:0 auto;color:#17212b;">
+          <div style="background:#10243a;color:#ffffff;padding:16px 20px;">
+            <div style="font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#7dd3fc;">ADVAIT International Research &amp; Institute</div>
+            <h2 style="margin:6px 0 0;font-size:18px;">Thank You for Reaching Out</h2>
+          </div>
+          <div style="padding:20px;border:1px solid #e2e8f0;border-top:none;font-size:14px;line-height:1.6;">
+            <p style="margin:0 0 12px;">Dear ${escapeHtml(opts.userAck.name)},</p>
+            <p style="margin:0 0 14px;">${escapeHtml(opts.userAck.message)}</p>
+            <div style="padding:12px 14px;background:#f4f6f8;border:1px solid #e2e8f0;border-radius:4px;margin:0 0 16px;">
+              <span style="font-size:12px;color:#64748b;">Reference Number</span><br/>
+              <strong style="font-size:15px;color:#10243a;">${escapeHtml(opts.referenceNumber)}</strong>
+            </div>
+            <p style="margin:0 0 6px;font-size:12px;color:#64748b;">
+              Regards,<br/>
+              <strong>ADVAIT International Research &amp; Institute</strong><br/>
+              37, Ground Floor, Rajnagar Road, Laheriya Ganj, Madhubani, Bihar – 847211<br/>
+              Phone: +91 6306715082 | Email: advaitinternationalofi@gmail.com
+            </p>
+          </div>
+        </div>
+      `;
+
+      const ackText = [
+        `Dear ${opts.userAck.name},`,
+        '',
+        opts.userAck.message,
+        '',
+        `Reference Number: ${opts.referenceNumber}`,
+        '',
+        'Regards,',
+        'ADVAIT International Research & Institute',
+        'Phone: +91 6306715082 | Email: advaitinternationalofi@gmail.com',
+      ].join('\n');
+
+      await transporter.sendMail({
+        from: `"ADVAIT International Research & Institute" <${user}>`,
+        to: opts.userAck.to,
+        subject: opts.userAck.subject,
+        text: ackText,
+        html: ackHtml,
+      });
+    }
+
     return { sent: true };
   } catch (err) {
     console.error('Email send error:', err);

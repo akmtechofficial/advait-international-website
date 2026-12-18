@@ -63,6 +63,12 @@ export async function POST(request: Request) {
         { label: 'Subject', value: record.subject },
         { label: 'Message', value: record.message },
       ],
+      userAck: {
+        to: record.email,
+        name: record.fullName,
+        subject: `Thank You for Contacting ADVAIT (${referenceNumber})`,
+        message: `Thank you for contacting ADVAIT International Research & Institute regarding "${record.subject}". We have received your message and our team will respond shortly.`,
+      },
     });
 
     return NextResponse.json({

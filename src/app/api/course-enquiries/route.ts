@@ -67,6 +67,12 @@ export async function POST(request: Request) {
         { label: 'Preferred Mode', value: record.preferredMode },
         { label: 'Message', value: record.message || '—' },
       ],
+      userAck: {
+        to: record.email,
+        name: record.fullName,
+        subject: `Thank You for Your Training Enquiry — ${record.courseTitle} (${referenceNumber})`,
+        message: `Thank you for your admission enquiry for ${record.courseTitle} at ADVAIT International Research & Institute. Our counselling team will share upcoming batch schedules and fee details with you soon.`,
+      },
     });
 
     return NextResponse.json({

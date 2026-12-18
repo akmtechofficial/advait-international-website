@@ -51,6 +51,12 @@ export async function POST(request: Request) {
         { label: 'Candidate Email', value: existing?.email || parsed.data.email || '—' },
         { label: 'Candidate Phone', value: existing?.phone || parsed.data.phone || '—' },
       ],
+      userAck: {
+        to: existing?.email || parsed.data.email || '',
+        name: existing?.fullName || parsed.data.fullName || 'Applicant',
+        subject: `Payment UTR Received (₹885) — ${parsed.data.referenceNumber}`,
+        message: `Thank you for completing your ₹885 application fee payment (UTR: ${parsed.data.utrNumber}). Your job application and payment details have been received and are under verification by our team.`,
+      },
     });
 
     return NextResponse.json({

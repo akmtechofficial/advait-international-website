@@ -70,6 +70,12 @@ export async function POST(request: Request) {
         { label: 'Experience', value: record.experience },
         { label: 'Additional Details', value: record.details || '—' },
       ],
+      userAck: {
+        to: record.email,
+        name: record.fullName,
+        subject: `Thank You for Your Partnership Application — ${record.partnershipCategory} (${referenceNumber})`,
+        message: `Thank you for submitting your ${record.partnershipCategory} application for ${record.district}, ${record.state}. Our partnerships desk will review your details and connect with you for further evaluation.`,
+      },
     });
 
     return NextResponse.json({

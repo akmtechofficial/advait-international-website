@@ -133,6 +133,12 @@ export async function POST(request: Request) {
           contentType: resumeFile.type || 'application/octet-stream',
         },
       ],
+      userAck: {
+        to: record.email,
+        name: record.fullName,
+        subject: `Thank You for Applying — ${record.jobTitle} (${referenceNumber})`,
+        message: `Thank you for submitting your application for the position of ${record.jobTitle} at ADVAIT International Research & Institute. Please ensure the ₹885 application processing fee payment and UTR submission are completed on the portal so our recruitment team can review your profile.`,
+      },
     });
 
     return NextResponse.json({
