@@ -51,6 +51,7 @@ export async function POST(request: Request) {
       skills: String(formData.get('skills') || ''),
       resumeFileName: resumeFile.name,
       consent: formData.get('consent') === 'true',
+      feeAcknowledged: formData.get('feeAcknowledged') === 'true',
       website: String(formData.get('website') || ''),
     };
 
@@ -97,6 +98,10 @@ export async function POST(request: Request) {
       resumeFileName: resumeFile.name,
       resumeUrl,
       consent: parsed.data.consent,
+      feeAcknowledged: parsed.data.feeAcknowledged,
+      paymentAmount: 885,
+      upiId: 'akashakm@fam',
+      paymentStatus: 'pending_payment',
       status: 'new',
       createdAt: now,
       updatedAt: now,
@@ -106,6 +111,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       ok: true,
+      id,
       referenceNumber,
     });
   } catch {

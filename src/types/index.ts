@@ -145,6 +145,11 @@ export interface JobApplication {
   resumeFileName: string;
   resumeUrl?: string;
   consent: boolean;
+  feeAcknowledged?: boolean;
+  paymentAmount?: number;
+  upiId?: string;
+  utrNumber?: string;
+  paymentStatus?: 'pending_payment' | 'utr_submitted' | 'verified';
   status: EnquiryStatus;
   internalNotes?: string;
   createdAt: string;

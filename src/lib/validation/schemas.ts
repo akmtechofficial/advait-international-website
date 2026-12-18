@@ -39,7 +39,21 @@ export const jobApplicationSchema = z.object({
   skills: z.string().trim().min(2, 'Relevant skills are required').max(600),
   resumeFileName: z.string().trim().min(1, 'Resume file is required').max(255),
   consent: z.literal(true, { error: 'Consent to data processing is required' }),
+  feeAcknowledged: z.literal(true, {
+    error: 'Please acknowledge the ₹885 application fee before submitting',
+  }),
   website: z.string().max(0).optional(),
+});
+
+export const jobPaymentUtrSchema = z.object({
+  applicationId: z.string().trim().min(1),
+  referenceNumber: z.string().trim().min(4),
+  utrNumber: z
+    .string()
+    .trim()
+    .min(8, 'Enter a valid UTR / Transaction Reference Number (at least 8 characters)')
+    .max(40, 'UTR number is too long')
+    .regex(/^[a-zA-Z0-9_-]+$/, 'UTR number can only contain letters and numbers'),
 });
 
 export const employerEnquirySchema = z.object({
