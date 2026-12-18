@@ -50,6 +50,7 @@ export async function sendSubmissionEmail(opts: SubmissionEmailOptions): Promise
   const pass = (process.env.SMTP_PASS || '').replace(/\s+/g, '');
 
   if (!pass) {
+    console.error('SMTP_PASS is missing or empty in environment variables.');
     return { sent: false, reason: 'SMTP_PASS not configured' };
   }
 
