@@ -51,8 +51,48 @@ export default async function CareersPage() {
       </section>
 
       <section className="bg-white py-12 lg:py-16">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <CareersClient jobs={activeJobs} />
+
+          {/* Pan India Sectors & Project Categories */}
+          <div className="border border-[#E2E8F0] rounded-[6px] p-6 sm:p-8 bg-[#F4F6F8]/60 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+              <h2 className="font-heading text-lg font-bold text-[#10243A]">
+                Projects &amp; Job Sectors Available (Pan India)
+              </h2>
+              <span className="text-xs text-[#087E8B] font-medium">
+                Work Mode: Office / Field / Work From Home (As per Project)
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 text-xs text-[#17212B]">
+              {[
+                'Government & Public Sector',
+                'Hospital & Healthcare',
+                'Aarogya Mitra',
+                'Banking & Finance',
+                'NAPS / NATS Apprenticeship',
+                'IT & Software',
+                'Teaching & Education',
+                'Trainer / Skill Development',
+                'HR & Recruitment',
+                'Sales & Marketing',
+                'Field Executive / Survey',
+                'NGO / CSR Projects',
+                'Project Coordinator',
+                'Office Assistant',
+                'Work From Home',
+                'Private Corporate Jobs',
+                'Internship / Fresher Jobs',
+              ].map((sector) => (
+                <div
+                  key={sector}
+                  className="px-3 py-2 bg-white border border-[#E2E8F0] rounded-[4px] font-medium"
+                >
+                  {sector}
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
     </div>

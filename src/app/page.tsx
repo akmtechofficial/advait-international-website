@@ -66,7 +66,7 @@ export default async function HomePage() {
     .sort((a, b) => a.order - b.order);
   const projects = allProjects.filter((p) => p.status === 'published').slice(0, 3);
   const courses = allCourses.filter((c) => c.status === 'published').slice(0, 4);
-  const jobs = allJobs.filter((j) => j.status === 'published').slice(0, 4);
+  const jobs = allJobs.filter((j) => j.status === 'published').slice(0, 6);
   const articles = allArticles
     .filter((a) => a.status === 'published')
     .sort((a, b) => b.publishedDate.localeCompare(a.publishedDate))
@@ -551,7 +551,7 @@ export default async function HomePage() {
                 href="/careers"
                 className="inline-flex items-center gap-2 text-sm font-semibold text-[#10243A] hover:text-[#087E8B]"
               >
-                <span>Explore All Vacancies</span>
+                <span>Explore All {allJobs.filter((j) => j.status === 'published').length} Vacancies</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
