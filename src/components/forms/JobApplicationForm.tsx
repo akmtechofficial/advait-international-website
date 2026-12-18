@@ -197,121 +197,136 @@ export function JobApplicationForm({ jobId, jobTitle }: { jobId: string; jobTitl
     );
   }
 
-  // Step 2: UPI QR Scanner & UTR Submission
+  // Step 2: UPI QR Scanner & UTR Submission Modal
   if (referenceNumber && applicationId) {
     return (
-      <div className="space-y-6">
-        <div className="border border-[#E2E8F0] bg-[#F4F6F8] p-4 rounded-[4px] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-          <div>
-            <span className="text-[#64748B]">Application Reference: </span>
-            <span className="font-mono font-semibold text-[#10243A]">{referenceNumber}</span>
-          </div>
-          <span className="font-semibold text-[#087E8B]">Step 2 of 2: Fee Payment (₹{FEE_AMOUNT})</span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-          {/* UPI QR Code Panel */}
-          <div className="md:col-span-6 border border-[#E2E8F0] rounded-[6px] p-6 bg-white flex flex-col items-center text-center space-y-4">
-            <div className="flex items-center gap-2 text-[#10243A]">
-              <QrCode className="w-4 h-4 text-[#087E8B]" />
-              <h2 className="font-heading text-base font-semibold">
-                Scan &amp; Pay ₹{FEE_AMOUNT} via UPI
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="upi-payment-modal-title"
+        className="fixed inset-0 z-50 bg-[#10243A]/70 flex items-center justify-center p-4 overflow-y-auto"
+      >
+        <div className="bg-white border border-[#E2E8F0] rounded-[6px] max-w-2xl w-full p-6 sm:p-8 space-y-6 my-auto">
+          <div className="border-b border-[#E2E8F0] pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#087E8B]">
+                Step 2 of 2 • Application Fee Payment
+              </p>
+              <h2 id="upi-payment-modal-title" className="font-heading text-xl font-bold text-[#10243A]">
+                Scan UPI QR &amp; Pay ₹{FEE_AMOUNT}
               </h2>
             </div>
-
-            {qrDataUrl ? (
-              <div className="p-3 border border-[#E2E8F0] rounded-[6px] bg-white">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={qrDataUrl}
-                  alt={`UPI QR Code to pay ₹${FEE_AMOUNT} to ${UPI_ID}`}
-                  width={240}
-                  height={240}
-                  className="w-56 h-56 object-contain"
-                />
-              </div>
-            ) : (
-              <div className="w-56 h-56 border border-[#E2E8F0] rounded-[6px] flex items-center justify-center text-xs text-[#64748B]">
-                Generating UPI QR...
-              </div>
-            )}
-
-            <div className="w-full space-y-2 text-xs">
-              <div className="flex items-center justify-between px-3 py-2 bg-[#F4F6F8] border border-[#E2E8F0] rounded-[4px]">
-                <span className="text-[#64748B]">UPI ID</span>
-                <div className="flex items-center gap-2">
-                  <span className="font-mono font-semibold text-[#10243A]">{UPI_ID}</span>
-                  <button
-                    type="button"
-                    onClick={copyUpiId}
-                    aria-label="Copy UPI ID"
-                    className="text-[#087E8B] hover:text-[#10243A]"
-                  >
-                    {copiedUpi ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  </button>
-                </div>
-              </div>
-              <div className="flex items-center justify-between px-3 py-2 bg-[#F4F6F8] border border-[#E2E8F0] rounded-[4px]">
-                <span className="text-[#64748B]">Payable Amount</span>
-                <span className="font-semibold text-[#10243A]">₹{FEE_AMOUNT}.00 (INR)</span>
-              </div>
+            <div className="px-3 py-1.5 bg-[#F4F6F8] border border-[#E2E8F0] rounded-[4px] text-xs">
+              <span className="text-[#64748B]">10-Digit Ref No: </span>
+              <span className="font-mono font-bold text-[#10243A]">{referenceNumber}</span>
             </div>
-
-            <a
-              href={upiUri}
-              className="inline-flex items-center justify-center gap-2 w-full py-2.5 border border-[#10243A] text-xs font-medium text-[#10243A] rounded-[4px] hover:bg-[#10243A] hover:text-white transition-colors"
-            >
-              <span>Open in UPI App</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
           </div>
 
-          {/* UTR Submission Form */}
-          <form onSubmit={handleUtrSubmit} className="md:col-span-6 space-y-4">
-            <div className="space-y-1">
-              <h3 className="font-heading text-lg font-semibold text-[#10243A]">
-                Enter UTR / Transaction Number
-              </h3>
-              <p className="text-xs text-[#64748B] leading-relaxed">
-                After completing the ₹{FEE_AMOUNT} UPI payment to <strong>{UPI_ID}</strong>, enter
-                the 12-digit UTR / UPI Transaction Reference Number from your payment app below.
-              </p>
-            </div>
-
-            {utrError && (
-              <div className="flex items-center gap-2 p-3 text-xs text-red-700 bg-red-50 border border-red-200 rounded-[4px]">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{utrError}</span>
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+            {/* UPI QR Code Panel */}
+            <div className="md:col-span-6 border border-[#E2E8F0] rounded-[6px] p-5 bg-[#F4F6F8]/50 flex flex-col items-center text-center space-y-3">
+              <div className="flex items-center gap-2 text-[#10243A]">
+                <QrCode className="w-4 h-4 text-[#087E8B]" />
+                <span className="font-heading text-sm font-semibold">
+                  Pay ₹{FEE_AMOUNT} via Any UPI App
+                </span>
               </div>
-            )}
 
-            <div>
-              <label htmlFor="utr-number" className="block text-xs font-medium text-[#17212B] mb-1.5">
-                UTR / Transaction Reference Number *
-              </label>
-              <input
-                id="utr-number"
-                required
-                type="text"
-                value={utrNumber}
-                onChange={(e) => setUtrNumber(e.target.value)}
-                placeholder="e.g., 435219876543"
-                className="w-full px-3.5 py-2.5 text-sm font-mono border border-[#E2E8F0] rounded-[4px] bg-white"
-              />
+              {qrDataUrl ? (
+                <div className="p-2.5 border border-[#E2E8F0] rounded-[6px] bg-white">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={qrDataUrl}
+                    alt={`UPI QR Code to pay ₹${FEE_AMOUNT} to ${UPI_ID}`}
+                    width={220}
+                    height={220}
+                    className="w-52 h-52 object-contain"
+                  />
+                </div>
+              ) : (
+                <div className="w-52 h-52 border border-[#E2E8F0] rounded-[6px] bg-white flex items-center justify-center text-xs text-[#64748B]">
+                  Generating UPI QR...
+                </div>
+              )}
+
+              <div className="w-full space-y-2 text-xs">
+                <div className="flex items-center justify-between px-3 py-2 bg-white border border-[#E2E8F0] rounded-[4px]">
+                  <span className="text-[#64748B]">UPI ID</span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono font-semibold text-[#10243A]">{UPI_ID}</span>
+                    <button
+                      type="button"
+                      onClick={copyUpiId}
+                      aria-label="Copy UPI ID"
+                      className="text-[#087E8B] hover:text-[#10243A]"
+                    >
+                      {copiedUpi ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    </button>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between px-3 py-2 bg-white border border-[#E2E8F0] rounded-[4px]">
+                  <span className="text-[#64748B]">Amount</span>
+                  <span className="font-semibold text-[#10243A]">₹{FEE_AMOUNT}.00 (INR)</span>
+                </div>
+              </div>
+
+              <a
+                href={upiUri}
+                className="inline-flex items-center justify-center gap-2 w-full py-2 border border-[#10243A] bg-white text-xs font-medium text-[#10243A] rounded-[4px] hover:bg-[#10243A] hover:text-white transition-colors"
+              >
+                <span>Open in UPI App</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
             </div>
 
-            <button
-              type="submit"
-              disabled={submittingUtr}
-              className="w-full py-2.5 bg-[#10243A] text-white text-sm font-medium rounded-[4px] hover:bg-[#087E8B] transition-colors disabled:opacity-60"
-            >
-              {submittingUtr ? 'Submitting UTR...' : 'Submit UTR & Complete Application'}
-            </button>
+            {/* UTR Submission Form */}
+            <form onSubmit={handleUtrSubmit} className="md:col-span-6 space-y-4">
+              <div className="space-y-1">
+                <h3 className="font-heading text-base font-semibold text-[#10243A]">
+                  Enter UTR / Transaction Number
+                </h3>
+                <p className="text-xs text-[#64748B] leading-relaxed">
+                  After paying ₹{FEE_AMOUNT} to <strong>{UPI_ID}</strong>, enter your 12-digit
+                  UTR / Transaction Reference Number below to complete your application.
+                </p>
+              </div>
 
-            <p className="text-[11px] text-[#64748B] leading-relaxed">
-              Your application will be reviewed once the ₹{FEE_AMOUNT} payment UTR is verified.
-            </p>
-          </form>
+              {utrError && (
+                <div className="flex items-center gap-2 p-3 text-xs text-red-700 bg-red-50 border border-red-200 rounded-[4px]">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{utrError}</span>
+                </div>
+              )}
+
+              <div>
+                <label htmlFor="utr-number" className="block text-xs font-medium text-[#17212B] mb-1.5">
+                  UTR / Transaction Reference Number *
+                </label>
+                <input
+                  id="utr-number"
+                  required
+                  type="text"
+                  value={utrNumber}
+                  onChange={(e) => setUtrNumber(e.target.value)}
+                  placeholder="e.g., 435219876543"
+                  className="w-full px-3.5 py-2.5 text-sm font-mono border border-[#E2E8F0] rounded-[4px] bg-white"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={submittingUtr}
+                className="w-full py-2.5 bg-[#10243A] text-white text-sm font-medium rounded-[4px] hover:bg-[#087E8B] transition-colors disabled:opacity-60"
+              >
+                {submittingUtr ? 'Submitting UTR...' : 'Submit UTR & Complete Application'}
+              </button>
+
+              <p className="text-[11px] text-[#64748B] leading-relaxed">
+                Your 10-digit Reference Number (<strong>{referenceNumber}</strong>) has also been
+                sent to your email ({email}) and our recruitment desk for easy tracking.
+              </p>
+            </form>
+          </div>
         </div>
       </div>
     );

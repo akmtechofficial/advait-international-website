@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {
@@ -168,8 +169,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   return list[0] || SEED_SITE_SETTINGS;
 }
 
-export function generateReferenceNumber(prefix: 'JOB' | 'PART' | 'ENQ' | 'CRS' | 'EMP'): string {
-  const datePart = new Date().toISOString().slice(2, 10).replace(/-/g, '');
-  const randPart = Math.random().toString(36).substring(2, 7).toUpperCase();
-  return `ADV-${prefix}-${datePart}-${randPart}`;
+export function generateReferenceNumber(_prefix?: 'JOB' | 'PART' | 'ENQ' | 'CRS' | 'EMP'): string {
+  void _prefix;
+  return crypto.randomInt(1000000000, 10000000000).toString();
 }

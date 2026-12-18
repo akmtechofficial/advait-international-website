@@ -111,10 +111,11 @@ export async function POST(request: Request) {
     await upsertDocument('jobApplications', id, record);
 
     await sendSubmissionEmail({
-      subject: `[ADVAIT Job Application] ${record.jobTitle} — ${record.fullName} (${referenceNumber})`,
+      subject: `[ADVAIT Job Application] Ref: ${referenceNumber} | ${record.jobTitle} — ${record.fullName}`,
       heading: 'New Job Application Received (Fee Payment Pending)',
       referenceNumber,
       fields: [
+        { label: '10-Digit Reference No.', value: referenceNumber },
         { label: 'Position Applied', value: record.jobTitle },
         { label: 'Full Name', value: record.fullName },
         { label: 'Email', value: record.email },
@@ -136,8 +137,8 @@ export async function POST(request: Request) {
       userAck: {
         to: record.email,
         name: record.fullName,
-        subject: `Thank You for Applying — ${record.jobTitle} (${referenceNumber})`,
-        message: `Thank you for submitting your application for the position of ${record.jobTitle} at ADVAIT International Research & Institute. Please ensure the ₹885 application processing fee payment and UTR submission are completed on the portal so our recruitment team can review your profile.`,
+        subject: `ADVAIT Job Application Received | Ref: ${referenceNumber} (${record.jobTitle})`,
+        message: `Thank you for submitting your application for ${record.jobTitle} at ADVAIT International Research & Institute. Your 10-digit Reference Number is ${referenceNumber}. Please complete the ₹885 UPI payment and submit your UTR number to finalize your application.`,
       },
     });
 

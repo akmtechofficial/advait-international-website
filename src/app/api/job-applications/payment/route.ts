@@ -39,10 +39,11 @@ export async function POST(request: Request) {
     }
 
     await sendSubmissionEmail({
-      subject: `[ADVAIT Payment UTR - ₹885] ${parsed.data.referenceNumber} — UTR: ${parsed.data.utrNumber}`,
+      subject: `[ADVAIT Payment UTR - ₹885] Ref: ${parsed.data.referenceNumber} | UTR: ${parsed.data.utrNumber}`,
       heading: 'Job Application Fee Payment UTR Submitted',
       referenceNumber: parsed.data.referenceNumber,
       fields: [
+        { label: '10-Digit Reference No.', value: parsed.data.referenceNumber },
         { label: 'UTR / Transaction No.', value: parsed.data.utrNumber },
         { label: 'Amount Paid', value: '₹885.00 (INR)' },
         { label: 'UPI ID', value: 'akashakm@fam' },
@@ -54,8 +55,8 @@ export async function POST(request: Request) {
       userAck: {
         to: existing?.email || parsed.data.email || '',
         name: existing?.fullName || parsed.data.fullName || 'Applicant',
-        subject: `Payment UTR Received (₹885) — ${parsed.data.referenceNumber}`,
-        message: `Thank you for completing your ₹885 application fee payment (UTR: ${parsed.data.utrNumber}). Your job application and payment details have been received and are under verification by our team.`,
+        subject: `Payment UTR Confirmed (₹885) | Ref: ${parsed.data.referenceNumber}`,
+        message: `Thank you for completing your ₹885 application fee payment (UTR: ${parsed.data.utrNumber}) for Reference Number ${parsed.data.referenceNumber}. Your application and payment details have been received and are under verification by our team.`,
       },
     });
 
