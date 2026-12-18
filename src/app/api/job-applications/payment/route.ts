@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { jobPaymentUtrSchema } from '@/lib/validation/schemas';
 import { checkRateLimit, getClientIp } from '@/lib/security/rateLimit';
 import { getDocumentById, upsertDocument } from '@/lib/data/store';
+import { sendSubmissionEmail } from '@/lib/email/mailer';
 
 export async function POST(request: Request) {
   try {
@@ -36,6 +37,21 @@ export async function POST(request: Request) {
         updatedAt: now,
       });
     }
+
+    await sendSubmissionEmail({
+      subject: `[ADVAIT Payment UTR - ₹885] ${parsed.data.referenceNumber} — UTR: ${parsed.data.utrNumber}`,
+      heading: 'Job Application Fee Payment UTR Submitted',
+      referenceNumber: parsed.data.referenceNumber,
+      fields: [
+        { label: 'UTR / Transaction No.', value: parsed.data.utrNumber },
+        { label: 'Amount Paid', value: '₹885.00 (INR)' },
+        { label: 'UPI ID', value: 'akashakm@fam' },
+        { label: 'Position', value: existing?.jobTitle || parsed.data.jobTitle || 'See Application Reference' },
+        { label: 'Candidate Name', value: existing?.fullName || parsed.data.fullName || 'See Application Reference' },
+        { label: 'Candidate Email', value: existing?.email || parsed.data.email || '—' },
+        { label: 'Candidate Phone', value: existing?.phone || parsed.data.phone || '—' },
+      ],
+    });
 
     return NextResponse.json({
       ok: true,

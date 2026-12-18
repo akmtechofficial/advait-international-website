@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { courseEnquirySchema } from '@/lib/validation/schemas';
 import { checkRateLimit, getClientIp } from '@/lib/security/rateLimit';
 import { generateReferenceNumber, upsertDocument } from '@/lib/data/store';
+import { sendSubmissionEmail } from '@/lib/email/mailer';
 import type { CourseEnquiry } from '@/types';
 
 export async function POST(request: Request) {
@@ -51,6 +52,22 @@ export async function POST(request: Request) {
     };
 
     await upsertDocument('courseEnquiries', id, record);
+
+    await sendSubmissionEmail({
+      subject: `[ADVAIT Training Enquiry] ${record.courseTitle} — ${record.fullName} (${referenceNumber})`,
+      heading: 'New Training & Admission Enquiry',
+      referenceNumber,
+      fields: [
+        { label: 'Program', value: record.courseTitle },
+        { label: 'Full Name', value: record.fullName },
+        { label: 'Email', value: record.email },
+        { label: 'Phone', value: record.phone },
+        { label: 'Location', value: record.location },
+        { label: 'Qualification', value: record.qualification },
+        { label: 'Preferred Mode', value: record.preferredMode },
+        { label: 'Message', value: record.message || '—' },
+      ],
+    });
 
     return NextResponse.json({
       ok: true,

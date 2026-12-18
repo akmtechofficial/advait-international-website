@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { employerEnquirySchema } from '@/lib/validation/schemas';
 import { checkRateLimit, getClientIp } from '@/lib/security/rateLimit';
 import { generateReferenceNumber, upsertDocument } from '@/lib/data/store';
+import { sendSubmissionEmail } from '@/lib/email/mailer';
 import type { EmployerEnquiry } from '@/types';
 
 export async function POST(request: Request) {
@@ -53,6 +54,25 @@ export async function POST(request: Request) {
     };
 
     await upsertDocument('employers', id, record);
+
+    await sendSubmissionEmail({
+      subject: `[ADVAIT Employer Enquiry] ${record.roleTitle} (${record.organizationName}) — ${referenceNumber}`,
+      heading: 'New Employer Workforce Requirement',
+      referenceNumber,
+      fields: [
+        { label: 'Organization', value: record.organizationName },
+        { label: 'Contact Person', value: record.contactPerson },
+        { label: 'Official Email', value: record.email },
+        { label: 'Phone', value: record.phone },
+        { label: 'Work Location', value: record.location },
+        { label: 'Role Title', value: record.roleTitle },
+        { label: 'Openings Count', value: record.positionsCount },
+        { label: 'Qualification Required', value: record.qualificationRequired },
+        { label: 'Experience Required', value: record.experienceRequired },
+        { label: 'Employment Type', value: record.employmentType },
+        { label: 'Details', value: record.details },
+      ],
+    });
 
     return NextResponse.json({
       ok: true,

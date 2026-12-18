@@ -48,6 +48,10 @@ export const jobApplicationSchema = z.object({
 export const jobPaymentUtrSchema = z.object({
   applicationId: z.string().trim().min(1),
   referenceNumber: z.string().trim().min(4),
+  jobTitle: z.string().trim().max(200).optional(),
+  fullName: z.string().trim().max(120).optional(),
+  email: z.string().trim().max(160).optional(),
+  phone: z.string().trim().max(30).optional(),
   utrNumber: z
     .string()
     .trim()

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { partnershipApplicationSchema } from '@/lib/validation/schemas';
 import { checkRateLimit, getClientIp } from '@/lib/security/rateLimit';
 import { generateReferenceNumber, upsertDocument } from '@/lib/data/store';
+import { sendSubmissionEmail } from '@/lib/email/mailer';
 import type { PartnershipApplication } from '@/types';
 
 export async function POST(request: Request) {
@@ -52,6 +53,24 @@ export async function POST(request: Request) {
     };
 
     await upsertDocument('partnershipApplications', id, record);
+
+    await sendSubmissionEmail({
+      subject: `[ADVAIT Partnership Application] ${record.partnershipCategory} — ${record.fullName} (${referenceNumber})`,
+      heading: 'New Partnership Application Received',
+      referenceNumber,
+      fields: [
+        { label: 'Partnership Category', value: record.partnershipCategory },
+        { label: 'Full Name', value: record.fullName },
+        { label: 'Organization', value: record.organizationName || '—' },
+        { label: 'Phone', value: record.phone },
+        { label: 'Email', value: record.email },
+        { label: 'State', value: record.state },
+        { label: 'District', value: record.district },
+        { label: 'Block', value: record.block },
+        { label: 'Experience', value: record.experience },
+        { label: 'Additional Details', value: record.details || '—' },
+      ],
+    });
 
     return NextResponse.json({
       ok: true,

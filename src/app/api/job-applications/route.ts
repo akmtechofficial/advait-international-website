@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server';
 import { jobApplicationSchema } from '@/lib/validation/schemas';
 import { checkRateLimit, getClientIp } from '@/lib/security/rateLimit';
 import { generateReferenceNumber, upsertDocument } from '@/lib/data/store';
+import { sendSubmissionEmail } from '@/lib/email/mailer';
 import type { JobApplication } from '@/types';
 
 const ALLOWED_EXTENSIONS = ['.pdf', '.doc', '.docx'];
@@ -108,6 +109,31 @@ export async function POST(request: Request) {
     };
 
     await upsertDocument('jobApplications', id, record);
+
+    await sendSubmissionEmail({
+      subject: `[ADVAIT Job Application] ${record.jobTitle} — ${record.fullName} (${referenceNumber})`,
+      heading: 'New Job Application Received (Fee Payment Pending)',
+      referenceNumber,
+      fields: [
+        { label: 'Position Applied', value: record.jobTitle },
+        { label: 'Full Name', value: record.fullName },
+        { label: 'Email', value: record.email },
+        { label: 'Mobile Number', value: record.phone },
+        { label: 'Location', value: record.location },
+        { label: 'Qualification', value: record.qualification },
+        { label: 'Experience', value: record.experience },
+        { label: 'Skills', value: record.skills },
+        { label: 'Resume Attached', value: resumeFile.name },
+        { label: 'Fee Acknowledged', value: 'Yes (₹885 UPI Payment Pending)' },
+      ],
+      attachments: [
+        {
+          filename: resumeFile.name,
+          content: buffer,
+          contentType: resumeFile.type || 'application/octet-stream',
+        },
+      ],
+    });
 
     return NextResponse.json({
       ok: true,

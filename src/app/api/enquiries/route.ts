@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { generalEnquirySchema } from '@/lib/validation/schemas';
 import { checkRateLimit, getClientIp } from '@/lib/security/rateLimit';
 import { generateReferenceNumber, upsertDocument } from '@/lib/data/store';
+import { sendSubmissionEmail } from '@/lib/email/mailer';
 import type { GeneralEnquiry } from '@/types';
 
 export async function POST(request: Request) {
@@ -48,6 +49,21 @@ export async function POST(request: Request) {
     };
 
     await upsertDocument('enquiries', id, record);
+
+    await sendSubmissionEmail({
+      subject: `[ADVAIT Contact Form] ${record.subject} — ${record.fullName} (${referenceNumber})`,
+      heading: 'New Message from Contact Form',
+      referenceNumber,
+      fields: [
+        { label: 'Source', value: 'Website Contact Form' },
+        { label: 'Full Name', value: record.fullName },
+        { label: 'Organization', value: record.organizationName || '—' },
+        { label: 'Email', value: record.email },
+        { label: 'Phone', value: record.phone },
+        { label: 'Subject', value: record.subject },
+        { label: 'Message', value: record.message },
+      ],
+    });
 
     return NextResponse.json({
       ok: true,

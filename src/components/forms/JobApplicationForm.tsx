@@ -128,6 +128,10 @@ export function JobApplicationForm({ jobId, jobTitle }: { jobId: string; jobTitl
         body: JSON.stringify({
           applicationId,
           referenceNumber,
+          jobTitle,
+          fullName,
+          email,
+          phone,
           utrNumber: cleanedUtr,
         }),
       });
